@@ -1,0 +1,651 @@
+<!-- templates/index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Assistant</title>
+    <link rel="icon" type="image/png" href="https://img.icons8.com/fluency/48/chromatography.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f5f5f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .chat-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: #fff;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            height: 90vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .chat-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #eaeaea;
+            background-color: #f8f9fa;
+            border-top-left-radius: 15px;
+            border-top-right-radius: 15px;
+        }
+        .chat-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+        .chat-footer {
+            padding: 15px;
+            border-top: 1px solid #eaeaea;
+            background-color: #f8f9fa;
+            border-bottom-left-radius: 15px;
+            border-bottom-right-radius: 15px;
+        }
+        .message {
+            max-width: 80%;
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            border-radius: 15px;
+            position: relative;
+        }
+        .user-message {
+            background-color: #e3f2fd;
+            color: #000;
+            align-self: flex-end;
+            border-bottom-right-radius: 0;
+        }
+        .assistant-message {
+            background-color: #f5f5f5;
+            color: #000;
+            align-self: flex-start;
+            border-bottom-left-radius: 0;
+        }
+        .agent-tag {
+            display: inline-block;
+            background-color: #ebf5ff;
+            color: #0d6efd;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.8em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .message-input {
+            border-radius: 20px;
+            padding: 10px 15px;
+            resize: none;
+        }
+        .file-upload-container {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+        .file-upload-btn {
+            border: none;
+            color: white;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+        }
+        .file-upload-input {
+            position: absolute;
+            top: 0;
+            right: 0;
+            margin: 0;
+            padding: 0;
+            font-size: 20px;
+            cursor: pointer;
+            opacity: 0;
+            filter: alpha(opacity=0);
+        }
+        .preview-container {
+            margin-top: 10px;
+            display: none;
+        }
+        .preview-image {
+            max-width: 100px;
+            max-height: 100px;
+            border-radius: 5px;
+        }
+        .result-image {
+            max-width: 300px;
+            max-height: 300px;
+            border-radius: 5px;
+            margin-top: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        .image-side-by-side {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .image-container {
+            flex: 1;
+            min-width: 200px;
+        }
+        .image-caption {
+            font-size: 0.85em;
+            text-align: center;
+            margin-top: 5px;
+            color: #666;
+        }
+        .thinking {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+        }
+        .dot {
+            height: 8px;
+            width: 8px;
+            margin-right: 5px;
+            background-color: #0d6efd;
+            border-radius: 50%;
+            display: inline-block;
+            animation: pulse 1.5s infinite ease-in-out;
+        }
+        .dot:nth-child(2) {
+            animation-delay: 0.3s;
+        }
+        .dot:nth-child(3) {
+            animation-delay: 0.6s;
+        }
+        @keyframes pulse {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(0.8); opacity: 0.5; }
+        }
+        .sidebar {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            height: 90vh;
+            overflow-y: auto;
+        }
+        .sidebar h5 {
+            margin-bottom: 15px;
+            border-bottom: 1px solid #eaeaea;
+            padding-bottom: 10px;
+        }
+        .agent-info {
+            margin-bottom: 15px;
+        }
+        .agent-info h6 {
+            color: #0d6efd;
+        }
+        @media (max-width: 768px) {
+            .sidebar {
+                height: auto;
+                margin-bottom: 15px;
+            }
+        }
+        
+        /* Table styling for markdown tables */
+        .message table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 10px 0;
+            font-size: 0.9em;
+        }
+        
+        .message th, .message td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        
+        .message th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+        
+        .message tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .message tr:hover {
+            background-color: #f0f0f0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid py-4">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 mb-3">
+                <div class="sidebar">
+                    <h5>
+                        <i class="fas fa-robot me-2"></i>
+                        Medical Assistant
+                    </h5>
+                    <div class="agent-info">
+    <h6>Available Agents</h6>
+
+    <ul class="list-unstyled">
+
+        <li class="mb-3">
+            <i class="fas fa-comment-medical me-2"></i>
+            <strong>Medical Conversation Agent</strong><br>
+            <small>
+                General health discussions, symptom analysis,
+                and medical advice.
+            </small>
+        </li>
+
+        <li class="mb-3">
+            <i class="fas fa-database me-2"></i>
+            <strong>Medical RAG Agent</strong><br>
+            <small>
+                PDF document analysis, medical information extraction,
+                and knowledge retrieval.
+            </small>
+        </li>
+
+        <li class="mb-3">
+            <i class="fas fa-globe me-2"></i>
+            <strong>Web Search Agent</strong><br>
+            <small>
+                Real-time medical web search for updated
+                healthcare information.
+            </small>
+        </li>
+
+    </ul>
+</div>
+                    <div class="agent-info">
+
+    <h6>Computer Vision Agents</h6>
+
+    <ul class="list-unstyled">
+
+        <li class="mb-3">
+            <i class="fas fa-brain me-2"></i>
+            <strong>Brain Tumor Detection</strong><br>
+            <small>
+                MRI scan analysis for brain tumor detection
+                and classification.
+            </small>
+        </li>
+
+        <li class="mb-3">
+            <i class="fas fa-lungs me-2"></i>
+            <strong>Chest X-ray Covid-19 Classification</strong><br>
+            <small>
+                Detects COVID-19 and lung abnormalities
+                from chest X-ray images.
+            </small>
+        </li>
+
+        <li class="mb-3">
+            <i class="fas fa-allergies me-2"></i>
+            <strong>Skin Lesion Segmentation</strong><br>
+            <small>
+                Skin lesion detection and segmentation
+                from dermoscopic images.
+            </small>
+        </li>
+
+    </ul>
+</div>
+                    <div class="agent-info">
+                        <h6>Agent Capabilities</h6>
+                        <ul class="list-unstyled">
+                            <li><strong>Medical RAG Agent:</strong>
+                                <ul>
+                                    <li>Docling based parsing to extract text, tables, and images from PDFs</li>
+                                    <li>Embedding markdown formatted text, tables and LLM based image summaries</li>
+                                    <li>LLM based semantic chunking with structural boundaries</li>
+                                    <li>LLM based query expansion with related medical terms</li>
+                                    <li>Qdrant Vector DB hybrid search</li>
+                                    <li>Input-output guardrails for safe responses</li>
+                                    <li>Confidence-based handoff to Web Search to prevent hallucinations</li>
+                                </ul>
+                            </li>
+                            <li><strong>Human-in-the-loop Verification:</strong>
+                                <ul>
+                                    <li>Human verification for CV agents</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="agent-info">
+                        <h6>Multi-Agent Orchestration</h6>
+<div class="agent-info mt-4">
+
+    <h6>Project Features</h6>
+
+    <ul class="list-unstyled">
+
+        <li><i class="fas fa-check-circle text-success me-2"></i>
+            Multi-Agent AI medical assistant
+        </li>
+
+        <li><i class="fas fa-check-circle text-success me-2"></i>
+            LLM powered conversation and reasoning
+        </li>
+
+        <li><i class="fas fa-check-circle text-success me-2"></i>
+            Medical document understanding
+        </li>
+
+        <li><i class="fas fa-check-circle text-success me-2"></i>
+            Real-time medical web search
+        </li>
+
+        <li><i class="fas fa-check-circle text-success me-2"></i>
+            Computer vision for medical imaging
+        </li>
+
+        <li><i class="fas fa-check-circle text-success me-2"></i>
+            Human validation workflow
+        </li>
+
+        <li><i class="fas fa-check-circle text-success me-2"></i>
+            Clean responsive UI design
+        </li>
+
+    </ul>
+</div>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-project-diagram me-2"></i> Coordinated interaction between agents</li>
+                            <li><i class="fas fa-tasks me-2"></i> Dynamic task allocation based on capabilities</li>
+                            <li><i class="fas fa-sync-alt me-2"></i> Seamless integration of agent responses</li>
+                        </ul>
+                    </div>
+                    <button id="clear-chat" class="btn btn-outline-danger w-100 mt-3">
+                        <i class="fas fa-trash me-2"></i> Clear Conversation
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Chat Container -->
+            <div class="col-md-9">
+                <div class="chat-container">
+                    <div class="chat-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-stethoscope me-2"></i>
+                            Multi-Agent Medical Assistant
+                        </h5>
+                        <small class="text-muted">Upload medical images or ask health-related questions</small>
+                    </div>
+                    
+                    <div id="chat-body" class="chat-body">
+                        <div class="message assistant-message">
+                            <div class="agent-tag">System</div>
+                            <p>Hello! I'm your medical assistant. You can ask me health-related questions or upload medical images for analysis.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-footer">
+                        <form id="chat-form" class="d-flex align-items-end">                            
+                            <div class="flex-grow-1">
+                                <textarea id="message-input" class="form-control message-input" rows="1" placeholder="Ask a medical question..."></textarea>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary rounded-circle ms-2" style="width: 40px; height: 40px;">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.0.2/marked.min.js"></script>
+    <script>
+
+   document.addEventListener('DOMContentLoaded', function () {
+
+    const chatBody = document.getElementById('chat-body');
+    const chatForm = document.getElementById('chat-form');
+    const messageInput = document.getElementById('message-input');
+    const clearChatBtn = document.getElementById('clear-chat');
+
+    let displayMessages = [];
+
+    // Auto resize
+    messageInput.addEventListener('input', function () {
+        this.style.height = 'auto';
+        this.style.height = (this.scrollHeight) + 'px';
+    });
+
+    // Clear chat
+    clearChatBtn.addEventListener('click', function () {
+
+        displayMessages = [];
+
+        chatBody.innerHTML = `
+            <div class="message assistant-message">
+                <div class="agent-tag">System</div>
+                <p>Hello! I'm your medical assistant. You can ask me health-related questions or upload medical images for analysis.</p>
+            </div>
+        `;
+    });
+
+    // Submit
+    chatForm.addEventListener('submit', async function (e) {
+
+        e.preventDefault();
+
+        const message = messageInput.value.trim();
+
+        if (!message) return;
+
+
+        // User message
+        const userMessageElement = document.createElement('div');
+
+        userMessageElement.className = 'message user-message';
+
+        let messageContent = `<p>${message}</p>`;
+
+        userMessageElement.innerHTML = messageContent;
+
+        chatBody.appendChild(userMessageElement);
+
+        // Thinking
+        const thinkingElement = document.createElement('div');
+
+        thinkingElement.className = 'message assistant-message thinking';
+
+        thinkingElement.innerHTML = `
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+        `;
+
+        chatBody.appendChild(thinkingElement);
+
+        chatBody.scrollTop = chatBody.scrollHeight;
+
+        // Clear input
+        messageInput.value = '';
+        messageInput.style.height = 'auto';
+
+        try {
+
+            let response;
+
+           response = await fetch('/chat', {
+    method: 'POST',
+    headers: {
+        'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+        query: message,
+        conversation_history: []
+    })
+}); else {
+
+                response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        query: message,
+                        conversation_history: []
+                    })
+                });
+            }
+
+            const data = await response.json();
+
+            chatBody.removeChild(thinkingElement);
+
+            const assistantMessageElement = document.createElement('div');
+
+            assistantMessageElement.className = 'message assistant-message';
+
+            let assistantHtml = `
+                <div class="agent-tag">${data.agent}</div>
+                <div>${marked.parse(data.response)}</div>
+            `;
+
+            // Validation UI
+            if (data.agent.includes("HUMAN_VALIDATION")) {
+
+                assistantHtml += `
+                    <div class="mt-3 p-3 border rounded bg-light">
+                        <p><strong>⚠️ Human Validation Required:</strong></p>
+
+                        <button class="btn btn-success btn-sm validate-btn" data-validation="yes">
+                            ✔ Yes
+                        </button>
+
+                        <button class="btn btn-danger btn-sm validate-btn" data-validation="no">
+                            ✖ No
+                        </button>
+
+                        <textarea class="form-control mt-2 validation-comments"
+                        rows="2"
+                        placeholder="Add comments"></textarea>
+                    </div>
+                `;
+            }
+
+            // Result image
+            if (data.result_image) {
+
+                assistantHtml += `
+                    <div class="mt-3">
+                        <img src="${data.result_image}" class="result-image">
+                    </div>
+                `;
+            }
+
+            assistantMessageElement.innerHTML = assistantHtml;
+
+            chatBody.appendChild(assistantMessageElement);
+
+            // Validation buttons
+            if (data.agent.includes("HUMAN_VALIDATION")) {
+
+                document.querySelectorAll('.validate-btn').forEach(button => {
+
+                    button.addEventListener('click', async function () {
+
+                        const validation = this.getAttribute('data-validation');
+
+                        const comments =
+                            this.closest('.p-3')
+                            .querySelector('.validation-comments')
+                            .value;
+
+                        await sendValidation(validation, comments);
+                    });
+                });
+            }
+
+            // Save display
+            displayMessages.push({
+                role: "user",
+                content: message
+            });
+
+            displayMessages.push({
+                role: "assistant",
+                content: data.response
+            });
+
+        } catch (error) {
+
+            console.error(error);
+
+            chatBody.removeChild(thinkingElement);
+
+            const errorElement = document.createElement('div');
+
+            errorElement.className = 'message assistant-message';
+
+            errorElement.innerHTML = `
+                <div class="agent-tag">System</div>
+                <p class="text-danger">
+                    Error processing request.
+                </p>
+            `;
+
+            chatBody.appendChild(errorElement);
+        }
+
+        chatBody.scrollTop = chatBody.scrollHeight;
+    });
+
+    // Enter send
+    messageInput.addEventListener('keydown', function (e) {
+
+        if (e.key === 'Enter' && !e.shiftKey) {
+
+            e.preventDefault();
+
+            chatForm.dispatchEvent(new Event('submit'));
+        }
+    });
+
+});
+
+// Validation function
+async function sendValidation(validation, comments) {
+
+    try {
+
+        const formData = new FormData();
+
+        formData.append("validation_result", validation);
+        formData.append("comments", comments);
+
+        const response = await fetch("/validate", {
+            method: "POST",
+            body: formData
+        });
+
+        const result = await response.json();
+
+        const validationMsg = document.createElement("div");
+
+        validationMsg.className = "message assistant-message";
+
+        validationMsg.innerHTML = `
+            <div class="agent-tag">HUMAN_VALIDATED</div>
+            <div>${marked.parse(result.message)}</div>
+            <div>${marked.parse(result.response)}</div>
+        `;
+
+        document.getElementById("chat-body")
+            .appendChild(validationMsg);
+
+    } catch (error) {
+
+        console.error(error);
+    }
+}
+    </script>
+</body>
+</html>
