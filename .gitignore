@@ -1,9 +1,12 @@
 venv/
 __pycache__/
 *.pyc
-*.pyd
-*.dll
-*.lib
-*.pth
-*.pth.tar
 .env
+data/
+*.pth
+*.tar
+*.dll
+*.pyd
+qdrant_db/
+docs_db/
+parsed_docs/
